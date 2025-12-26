@@ -12,6 +12,7 @@ export default function Calculator() {
       setIsFinished(false);
       return;
     }
+    if (display.length > 12) return; // Évite les débordements sur petit écran
     setDisplay(prev => (prev === '0' ? num : prev + num));
   };
 
@@ -23,19 +24,16 @@ export default function Calculator() {
 
   const calculate = () => {
     try {
-      // Utilisation d'une méthode plus sûre que eval pour des calculs simples
       const expression = formula + display;
+      // Nettoyage basique pour la sécurité
       const result = Function(`"use strict"; return (${expression})`)();
-      
-      // Formater le résultat pour éviter les nombres trop longs (ex: 0.1 + 0.2)
       const formattedResult = Number(result.toFixed(8)).toString();
       
       setDisplay(formattedResult);
       setFormula('');
       setIsFinished(true);
-    } catch (error) {
+    } catch {
       setDisplay('Erreur');
-      setFormula('');
     }
   };
 
@@ -46,89 +44,71 @@ export default function Calculator() {
   };
 
   return (
-    <main className="flex items-center justify-center min-h-screen bg-slate-50 p-4">
-      <div className="w-full max-w-md bg-zinc-900 rounded-[2.5rem] p-6 shadow-2xl overflow-hidden">
+    // min-h-[100dvh] assure une hauteur parfaite sur les navigateurs mobiles (iOS/Android)
+    <main className="flex items-center justify-center min-h-[100dvh] bg-black sm:bg-zinc-100 p-0 sm:p-4">
+      <div className="w-full h-[100dvh] sm:h-auto sm:max-w-[380px] bg-black sm:rounded-[3rem] p-6 flex flex-col justify-between shadow-2xl">
         
-        {/* Écran de la calculatrice */}
-        <div className="flex flex-col justify-end items-end h-32 mb-6 px-4">
-          <div className="text-zinc-500 text-lg font-medium mb-1 h-7">
+        {/* Zone d'affichage : flex-grow permet de prendre l'espace restant */}
+        <div className="flex flex-col justify-end items-end flex-grow mb-8 px-4">
+          <div className="text-zinc-500 text-xl font-medium mb-2 h-8">
             {formula}
           </div>
-          <div className="text-white text-6xl font-light tracking-tight truncate w-full text-right">
+          <div className="text-white text-7xl sm:text-6xl font-light tracking-tight truncate w-full text-right transition-all">
             {display}
           </div>
         </div>
 
-        {/* Grille des boutons */}
-        <div className="grid grid-cols-4 gap-3 md:gap-4">
-          {/* Ligne 1 */}
+        {/* Grille de boutons : S'adapte à la largeur de l'écran */}
+        <div className="grid grid-cols-4 gap-4 mb-4">
           <CalcButton label="AC" onClick={clear} variant="secondary" colSpan={2} />
           <CalcButton label="÷" onClick={() => handleOperator('/')} variant="accent" />
           <CalcButton label="×" onClick={() => handleOperator('*')} variant="accent" />
 
-          {/* Ligne 2 */}
-          <CalcButton label="7" onClick={() => handleNumber('7')} />
-          <CalcButton label="8" onClick={() => handleNumber('8')} />
-          <CalcButton label="9" onClick={() => handleNumber('9')} />
+          {[7, 8, 9].map(n => (
+            <button key={n} onClick={() => handleNumber(n.toString())} className="bg-zinc-800 text-white text-3xl font-medium rounded-full aspect-square flex items-center justify-center active:bg-zinc-600 transition-colors">
+              {n}
+            </button>
+          ))}
           <CalcButton label="-" onClick={() => handleOperator('-')} variant="accent" />
 
-          {/* Ligne 3 */}
-          <CalcButton label="4" onClick={() => handleNumber('4')} />
-          <CalcButton label="5" onClick={() => handleNumber('5')} />
-          <CalcButton label="6" onClick={() => handleNumber('6')} />
+          {[4, 5, 6].map(n => (
+            <button key={n} onClick={() => handleNumber(n.toString())} className="bg-zinc-800 text-white text-3xl font-medium rounded-full aspect-square flex items-center justify-center active:bg-zinc-600 transition-colors">
+              {n}
+            </button>
+          ))}
           <CalcButton label="+" onClick={() => handleOperator('+')} variant="accent" />
 
-          {/* Ligne 4 */}
-          <CalcButton label="1" onClick={() => handleNumber('1')} />
-          <CalcButton label="2" onClick={() => handleNumber('2')} />
-          <CalcButton label="3" onClick={() => handleNumber('3')} />
+          {[1, 2, 3].map(n => (
+            <button key={n} onClick={() => handleNumber(n.toString())} className="bg-zinc-800 text-white text-3xl font-medium rounded-full aspect-square flex items-center justify-center active:bg-zinc-600 transition-colors">
+              {n}
+            </button>
+          ))}
           <CalcButton label="=" onClick={calculate} variant="accent" rowSpan={2} />
 
-          {/* Ligne 5 */}
-          <CalcButton label="0" onClick={() => handleNumber('0')} colSpan={2} />
-          <CalcButton label="." onClick={() => handleNumber('.')} />
+          <button onClick={() => handleNumber('0')} className="col-span-2 bg-zinc-800 text-white text-3xl font-medium rounded-full flex items-center px-8 active:bg-zinc-600 transition-colors">
+            0
+          </button>
+          <button onClick={() => handleNumber('.')} className="bg-zinc-800 text-white text-3xl font-medium rounded-full aspect-square flex items-center justify-center active:bg-zinc-600">
+            .
+          </button>
         </div>
       </div>
     </main>
   );
 }
 
-// Composant Bouton réutilisable
-function CalcButton({ 
-  label, 
-  onClick, 
-  variant = 'default', 
-  colSpan = 1, 
-  rowSpan = 1 
-}: { 
-  label: string; 
-  onClick: () => void; 
-  variant?: 'default' | 'accent' | 'secondary';
-  colSpan?: number;
-  rowSpan?: number;
-}) {
+function CalcButton({ label, onClick, variant = 'default', colSpan = 1, rowSpan = 1 }: any) {
   const variants = {
-    default: "bg-zinc-800 text-white hover:bg-zinc-700 active:scale-95",
-    accent: "bg-orange-500 text-white hover:bg-orange-400 active:scale-95",
-    secondary: "bg-zinc-400 text-black hover:bg-zinc-300 active:scale-95",
+    default: "bg-zinc-800 text-white active:bg-zinc-600",
+    accent: "bg-orange-500 text-white active:bg-orange-400",
+    secondary: "bg-zinc-400 text-black active:bg-zinc-300",
   };
 
   return (
     <button
       onClick={onClick}
-      style={{ 
-        gridColumn: `span ${colSpan}`,
-        gridRow: `span ${rowSpan}` 
-      }}
-      className={`
-        ${variants[variant]}
-        flex items-center justify-center
-        text-2xl font-semibold
-        rounded-2xl md:rounded-3xl
-        aspect-square md:aspect-auto
-        py-4 transition-all duration-100
-        ${rowSpan > 1 ? 'h-full' : ''}
-      `}
+      style={{ gridColumn: `span ${colSpan}`, gridRow: `span ${rowSpan}` }}
+      className={`${variants[variant as keyof typeof variants]} text-3xl font-medium rounded-full aspect-square flex items-center justify-center transition-all duration-75`}
     >
       {label}
     </button>
