@@ -12,7 +12,7 @@ export default function Calculator() {
       setIsFinished(false);
       return;
     }
-    if (display.length > 12) return; // Évite les débordements sur petit écran
+    if (display.length > 10) return;
     setDisplay(prev => (prev === '0' ? num : prev + num));
   };
 
@@ -25,11 +25,8 @@ export default function Calculator() {
   const calculate = () => {
     try {
       const expression = formula + display;
-      // Nettoyage basique pour la sécurité
-      const result = Function(`"use strict"; return (${expression})`)();
-      const formattedResult = Number(result.toFixed(8)).toString();
-      
-      setDisplay(formattedResult);
+      const result = Function(`"use strict"; return (${expression.replace('×', '*').replace('÷', '/')})`)();
+      setDisplay(Number(result.toFixed(8)).toString());
       setFormula('');
       setIsFinished(true);
     } catch {
@@ -44,71 +41,61 @@ export default function Calculator() {
   };
 
   return (
-    // min-h-[100dvh] assure une hauteur parfaite sur les navigateurs mobiles (iOS/Android)
-    <main className="flex items-center justify-center min-h-[100dvh] bg-black sm:bg-zinc-100 p-0 sm:p-4">
-      <div className="w-full h-[100dvh] sm:h-auto sm:max-w-[380px] bg-black sm:rounded-[3rem] p-6 flex flex-col justify-between shadow-2xl">
+    <main className="flex items-center justify-center h-[100dvh] w-full bg-black overflow-hidden fixed inset-0">
+      <div className="w-full max-w-md h-full flex flex-col p-6 pb-12">
         
-        {/* Zone d'affichage : flex-grow permet de prendre l'espace restant */}
-        <div className="flex flex-col justify-end items-end flex-grow mb-8 px-4">
-          <div className="text-zinc-500 text-xl font-medium mb-2 h-8">
+        {/* Écran de calcul */}
+        <div className="flex-grow flex flex-col justify-end items-end px-4 mb-8">
+          <div className="text-zinc-500 text-xl h-8 mb-2 font-medium">
             {formula}
           </div>
-          <div className="text-white text-7xl sm:text-6xl font-light tracking-tight truncate w-full text-right transition-all">
+          <div className="text-white text-7xl font-light tracking-tight truncate w-full text-right">
             {display}
           </div>
         </div>
 
-        {/* Grille de boutons : S'adapte à la largeur de l'écran */}
-        <div className="grid grid-cols-4 gap-4 mb-4">
-          <CalcButton label="AC" onClick={clear} variant="secondary" colSpan={2} />
+        {/* Grille des boutons optimisée */}
+        <div className="grid grid-cols-4 gap-3 sm:gap-4">
+          {/* Ligne 1 */}
+          <button onClick={clear} className="col-span-2 bg-zinc-400 text-black text-2xl font-bold rounded-full h-20 active:bg-zinc-300">
+            AC
+          </button>
           <CalcButton label="÷" onClick={() => handleOperator('/')} variant="accent" />
           <CalcButton label="×" onClick={() => handleOperator('*')} variant="accent" />
 
-          {[7, 8, 9].map(n => (
-            <button key={n} onClick={() => handleNumber(n.toString())} className="bg-zinc-800 text-white text-3xl font-medium rounded-full aspect-square flex items-center justify-center active:bg-zinc-600 transition-colors">
-              {n}
-            </button>
-          ))}
+          {/* Lignes de chiffres */}
+          {[7, 8, 9].map(n => <CalcButton key={n} label={String(n)} onClick={() => handleNumber(String(n))} />)}
           <CalcButton label="-" onClick={() => handleOperator('-')} variant="accent" />
 
-          {[4, 5, 6].map(n => (
-            <button key={n} onClick={() => handleNumber(n.toString())} className="bg-zinc-800 text-white text-3xl font-medium rounded-full aspect-square flex items-center justify-center active:bg-zinc-600 transition-colors">
-              {n}
-            </button>
-          ))}
+          {[4, 5, 6].map(n => <CalcButton key={n} label={String(n)} onClick={() => handleNumber(String(n))} />)}
           <CalcButton label="+" onClick={() => handleOperator('+')} variant="accent" />
 
-          {[1, 2, 3].map(n => (
-            <button key={n} onClick={() => handleNumber(n.toString())} className="bg-zinc-800 text-white text-3xl font-medium rounded-full aspect-square flex items-center justify-center active:bg-zinc-600 transition-colors">
-              {n}
-            </button>
-          ))}
-          <CalcButton label="=" onClick={calculate} variant="accent" rowSpan={2} />
+          {[1, 2, 3].map(n => <CalcButton key={n} label={String(n)} onClick={() => handleNumber(String(n))} />)}
+          <button onClick={calculate} className="bg-orange-500 text-white text-3xl font-bold rounded-full h-20 active:bg-orange-400">
+            =
+          </button>
 
-          <button onClick={() => handleNumber('0')} className="col-span-2 bg-zinc-800 text-white text-3xl font-medium rounded-full flex items-center px-8 active:bg-zinc-600 transition-colors">
+          {/* Dernière ligne */}
+          <button onClick={() => handleNumber('0')} className="col-span-2 bg-zinc-800 text-white text-3xl font-medium rounded-full h-20 text-left px-8 active:bg-zinc-700">
             0
           </button>
-          <button onClick={() => handleNumber('.')} className="bg-zinc-800 text-white text-3xl font-medium rounded-full aspect-square flex items-center justify-center active:bg-zinc-600">
-            .
-          </button>
+          <CalcButton label="." onClick={() => handleNumber('.')} />
         </div>
       </div>
     </main>
   );
 }
 
-function CalcButton({ label, onClick, variant = 'default', colSpan = 1, rowSpan = 1 }: any) {
-  const variants = {
-    default: "bg-zinc-800 text-white active:bg-zinc-600",
+function CalcButton({ label, onClick, variant = 'default' }: any) {
+  const styles = {
+    default: "bg-zinc-800 text-white active:bg-zinc-700",
     accent: "bg-orange-500 text-white active:bg-orange-400",
-    secondary: "bg-zinc-400 text-black active:bg-zinc-300",
   };
 
   return (
     <button
       onClick={onClick}
-      style={{ gridColumn: `span ${colSpan}`, gridRow: `span ${rowSpan}` }}
-      className={`${variants[variant as keyof typeof variants]} text-3xl font-medium rounded-full aspect-square flex items-center justify-center transition-all duration-75`}
+      className={`${styles[variant as keyof typeof styles]} text-3xl font-medium rounded-full h-20 w-full flex items-center justify-center transition-colors`}
     >
       {label}
     </button>
