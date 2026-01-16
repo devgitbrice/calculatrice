@@ -4,6 +4,7 @@ import React from 'react';
 export default function CalcMobile({ display, formula, actions }: any) {
   return (
     <div className="flex flex-col h-[100dvh] w-full bg-black p-6 pb-10">
+      <div className="text-center text-white text-2xl font-semibold mb-4">Brice</div>
       <div className="flex-grow flex flex-col justify-end items-end mb-8 px-4">
         <div className="text-zinc-500 text-xl mb-1 h-7">{formula}</div>
         <div className="text-white text-7xl font-light truncate w-full text-right">{display}</div>
