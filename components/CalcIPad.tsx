@@ -12,6 +12,7 @@ export default function CalcIPad({ display, formula, actions }: any) {
       
       {/* Zone Calculatrice */}
       <div className="flex-1 flex flex-col max-w-4xl mx-auto">
+        <div className="text-center text-white text-3xl font-semibold mb-6">Brice</div>
         {/* Écran Géant */}
         <div className="bg-black rounded-3xl p-12 mb-8 flex flex-col justify-end items-end shadow-inner min-h-[200px]">
           <div className="text-zinc-500 text-3xl mb-4 h-10">{formula}</div>
