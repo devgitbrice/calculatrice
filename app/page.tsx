@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import CalcMobile from '../components/CalcMobile';
 import CalcIPad from '../components/CalcIPad';
 import Fireworks from '../components/Fireworks';
+import GraphModal from '../components/GraphModal';
 
 export default function Page() {
   const [isLargeScreen, setIsLargeScreen] = useState(false);
@@ -10,6 +11,7 @@ export default function Page() {
   const [formula, setFormula] = useState('');
   const [isFinished, setIsFinished] = useState(false);
   const [fireworksTrigger, setFireworksTrigger] = useState(0);
+  const [showGraph, setShowGraph] = useState(false);
 
   useEffect(() => {
     const checkScreen = () => {
@@ -104,10 +106,11 @@ export default function Page() {
   return (
     <>
       <Fireworks trigger={fireworksTrigger} />
+      {showGraph && <GraphModal onClose={() => setShowGraph(false)} />}
       {isLargeScreen ? (
-        <CalcIPad display={display} formula={formula} actions={actions} />
+        <CalcIPad display={display} formula={formula} actions={actions} onShowGraph={() => setShowGraph(true)} />
       ) : (
-        <CalcMobile display={display} formula={formula} actions={actions} />
+        <CalcMobile display={display} formula={formula} actions={actions} onShowGraph={() => setShowGraph(true)} />
       )}
     </>
   );

@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { scientificButtons } from './scientificButtons';
 
-export default function CalcMobile({ display, formula, actions }: any) {
+export default function CalcMobile({ display, formula, actions, onShowGraph }: any) {
   const [showScientific, setShowScientific] = useState(false);
 
   return (
@@ -13,13 +13,21 @@ export default function CalcMobile({ display, formula, actions }: any) {
         <div className="text-white text-7xl font-light truncate w-full text-right">{display}</div>
       </div>
 
-      {/* Toggle scientific */}
-      <button
-        onClick={() => setShowScientific(!showScientific)}
-        className="mb-3 text-red-300 text-sm underline self-start ml-2"
-      >
-        {showScientific ? 'Simple' : 'Scientifique'}
-      </button>
+      {/* Toggle scientific + Graph */}
+      <div className="flex items-center gap-3 mb-3 ml-2">
+        <button
+          onClick={() => setShowScientific(!showScientific)}
+          className="text-red-300 text-sm underline"
+        >
+          {showScientific ? 'Simple' : 'Scientifique'}
+        </button>
+        <button
+          onClick={onShowGraph}
+          className="bg-orange-500 text-white px-3 py-1 rounded-full text-sm font-bold active:scale-95"
+        >
+          📈 Graph
+        </button>
+      </div>
 
       {/* Scientific buttons */}
       {showScientific && (
