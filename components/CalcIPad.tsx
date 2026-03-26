@@ -1,5 +1,6 @@
 "use client";
 import React from 'react';
+import { scientificButtons } from './scientificButtons';
 
 export default function CalcIPad({ display, formula, actions }: any) {
   const sciBtn = "bg-red-800 text-white p-6 rounded-2xl text-2xl font-medium hover:bg-red-700 active:scale-95 transition-all";
@@ -13,19 +14,8 @@ export default function CalcIPad({ display, formula, actions }: any) {
       <div className="w-80 bg-red-950 rounded-3xl p-8 flex flex-col shadow-xl gap-3">
         <h2 className="text-red-300 text-xl font-semibold mb-4">Scientifique</h2>
         <div className="grid grid-cols-2 gap-3">
-          {[
-            { label: 'sin', action: actions.sin },
-            { label: 'cos', action: actions.cos },
-            { label: 'tan', action: actions.tan },
-            { label: '√', action: actions.sqrt },
-            { label: 'log', action: actions.log },
-            { label: 'ln', action: actions.ln },
-            { label: 'xⁿ', action: actions.power },
-            { label: 'n!', action: actions.factorial },
-            { label: 'π', action: actions.pi },
-            { label: 'e', action: actions.euler },
-          ].map(btn => (
-            <button key={btn.label} onClick={btn.action} className={sciBtn}>
+          {scientificButtons.map(btn => (
+            <button key={btn.label} onClick={actions[btn.key]} className={sciBtn}>
               {btn.label}
             </button>
           ))}
