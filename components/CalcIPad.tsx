@@ -2,7 +2,7 @@
 import React from 'react';
 import { scientificButtons } from './scientificButtons';
 
-export default function CalcIPad({ display, formula, actions }: any) {
+export default function CalcIPad({ display, formula, actions, onShowGraph }: any) {
   const sciBtn = "bg-red-800 text-white p-6 rounded-2xl text-2xl font-medium hover:bg-red-700 active:scale-95 transition-all";
   const numBtn = "bg-red-950 text-white p-8 rounded-2xl text-4xl font-medium hover:bg-red-800 active:scale-95 transition-all";
   const opBtn = "bg-red-950/50 text-orange-400 p-8 rounded-2xl text-4xl font-bold hover:bg-red-900/50 active:scale-95 transition-all";
@@ -20,6 +20,9 @@ export default function CalcIPad({ display, formula, actions }: any) {
             </button>
           ))}
         </div>
+        <button onClick={onShowGraph} className="mt-4 bg-orange-500 text-white p-4 rounded-2xl text-xl font-bold hover:bg-orange-400 active:scale-95 transition-all">
+          📈 Graphique
+        </button>
       </div>
 
       {/* Calculator */}
