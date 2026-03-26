@@ -24,6 +24,16 @@ export default function Page() {
     setFireworksTrigger(prev => prev + 1);
   };
 
+  // Helper pour les fonctions unaires : parse, validate, compute, display, fireworks
+  const applyUnary = (fn: (val: number) => number | null) => {
+    const val = parseFloat(display);
+    const result = fn(val);
+    if (result === null) { setDisplay('Erreur'); return; }
+    setDisplay(Number(result.toFixed(8)).toString());
+    setIsFinished(true);
+    triggerFireworks();
+  };
+
   const actions = {
     num: (n: string) => {
       if (isFinished) {
@@ -56,60 +66,17 @@ export default function Page() {
         setDisplay('Erreur');
       }
     },
-    // --- Fonctions complexes ---
-    sqrt: () => {
-      const val = parseFloat(display);
-      if (isNaN(val) || val < 0) { setDisplay('Erreur'); return; }
-      setDisplay(Number(Math.sqrt(val).toFixed(8)).toString());
-      setIsFinished(true);
-      triggerFireworks();
-    },
-    percent: () => {
-      const val = parseFloat(display);
-      if (isNaN(val)) { setDisplay('Erreur'); return; }
-      setDisplay(Number((val / 100).toFixed(8)).toString());
-      setIsFinished(true);
-      triggerFireworks();
-    },
     toggleSign: () => {
       if (display === '0') return;
       setDisplay(prev => prev.startsWith('-') ? prev.slice(1) : '-' + prev);
     },
-    sin: () => {
-      const val = parseFloat(display);
-      if (isNaN(val)) { setDisplay('Erreur'); return; }
-      setDisplay(Number(Math.sin(val * Math.PI / 180).toFixed(8)).toString());
-      setIsFinished(true);
-      triggerFireworks();
-    },
-    cos: () => {
-      const val = parseFloat(display);
-      if (isNaN(val)) { setDisplay('Erreur'); return; }
-      setDisplay(Number(Math.cos(val * Math.PI / 180).toFixed(8)).toString());
-      setIsFinished(true);
-      triggerFireworks();
-    },
-    tan: () => {
-      const val = parseFloat(display);
-      if (isNaN(val)) { setDisplay('Erreur'); return; }
-      setDisplay(Number(Math.tan(val * Math.PI / 180).toFixed(8)).toString());
-      setIsFinished(true);
-      triggerFireworks();
-    },
-    log: () => {
-      const val = parseFloat(display);
-      if (isNaN(val) || val <= 0) { setDisplay('Erreur'); return; }
-      setDisplay(Number(Math.log10(val).toFixed(8)).toString());
-      setIsFinished(true);
-      triggerFireworks();
-    },
-    ln: () => {
-      const val = parseFloat(display);
-      if (isNaN(val) || val <= 0) { setDisplay('Erreur'); return; }
-      setDisplay(Number(Math.log(val).toFixed(8)).toString());
-      setIsFinished(true);
-      triggerFireworks();
-    },
+    sqrt: () => applyUnary(v => (isNaN(v) || v < 0) ? null : Math.sqrt(v)),
+    percent: () => applyUnary(v => isNaN(v) ? null : v / 100),
+    sin: () => applyUnary(v => isNaN(v) ? null : Math.sin(v * Math.PI / 180)),
+    cos: () => applyUnary(v => isNaN(v) ? null : Math.cos(v * Math.PI / 180)),
+    tan: () => applyUnary(v => isNaN(v) ? null : Math.tan(v * Math.PI / 180)),
+    log: () => applyUnary(v => (isNaN(v) || v <= 0) ? null : Math.log10(v)),
+    ln: () => applyUnary(v => (isNaN(v) || v <= 0) ? null : Math.log(v)),
     power: () => {
       setIsFinished(false);
       setFormula(display + ' ** ');

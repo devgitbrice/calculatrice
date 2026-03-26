@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from 'react';
+import { scientificButtons } from './scientificButtons';
 
 export default function CalcMobile({ display, formula, actions }: any) {
   const [showScientific, setShowScientific] = useState(false);
@@ -23,24 +24,13 @@ export default function CalcMobile({ display, formula, actions }: any) {
       {/* Scientific buttons */}
       {showScientific && (
         <div className="grid grid-cols-5 gap-2 mb-3">
-          {[
-            { label: 'sin', action: actions.sin },
-            { label: 'cos', action: actions.cos },
-            { label: 'tan', action: actions.tan },
-            { label: 'log', action: actions.log },
-            { label: 'ln', action: actions.ln },
-            { label: '√', action: actions.sqrt },
-            { label: 'x²', action: actions.power },
-            { label: 'n!', action: actions.factorial },
-            { label: 'π', action: actions.pi },
-            { label: 'e', action: actions.euler },
-          ].map(btn => (
+          {scientificButtons.map(btn => (
             <button
               key={btn.label}
-              onClick={btn.action}
+              onClick={actions[btn.key]}
               className="bg-red-800 text-white h-14 rounded-full text-lg font-medium active:bg-red-700"
             >
-              {btn.label}
+              {btn.key === 'power' ? 'x²' : btn.label}
             </button>
           ))}
         </div>
